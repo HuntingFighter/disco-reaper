@@ -585,6 +585,29 @@ class FluxerWriter:
                 d = e.to_dict() if hasattr(e, "to_dict") else e
                 if not isinstance(d, dict):
                     continue
+
+                provider = d.get("provider") or {}
+                url = str(d.get("url") or "").lower()
+
+                if (
+                    "youtube.com" in url
+                    or "youtu.be" in url
+                    or (isinstance(provider, dict) and provider.get("name", "").lower() == "youtube")
+                ):
+                    safe_embed = {
+                        key: d[key]
+                        for key in ("title", "description")
+                        if isinstance(d.get(key), str) and d[key].strip()
+                    }
+
+                    if isinstance(d.get("thumbnail"), dict) and d["thumbnail"].get("url"):
+                        safe_embed["thumbnail"] = d["thumbnail"]
+
+                    d = safe_embed
+
+                    if not d:
+                        continue
+
                 
                 # Heuristic: Skip redundant link previews to avoid "Invalid Embed" errors or duplication.
                 # If an embed has a URL that is already in the message content, and no complex fields, skip it.
