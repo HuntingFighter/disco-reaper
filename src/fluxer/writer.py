@@ -678,6 +678,7 @@ class FluxerWriter:
                     msg_data = await self._retry_on_rate_limit(
                         lambda: asyncio.wait_for(
                             self.client.send_message(**kwargs, **({"files": make_files()} if files else {})),
+                            self.client.send_message(**kwargs, **({"files": files} if files else {})),
                             timeout=45.0
                         ),
                         f"bot send in channel {channel_id}"
@@ -719,6 +720,7 @@ class FluxerWriter:
 
             msg_data = await self._retry_on_rate_limit(
                 lambda: self.client.send_message(**kwargs, **({"files": make_files()} if files else {})),
+                lambda: self.client.send_message(**kwargs, **({"files": files} if files else {})),
                 f"marker send in channel {channel_id}"
             )
             return str(msg_data["id"]) if msg_data else None
